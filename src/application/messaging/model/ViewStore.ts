@@ -1,49 +1,24 @@
-import type { MessageBlock, MessageDefinition, ModeDefinition, DataFlow, FlowContext, GameDataFlow } from "./Flow.js";
-import type { View, ButtonView, SelectView} from "./View.js";
+import type { MessageBlock, MessageDefinition, ModeDefinition, SelectBuild } from "./FlowDefinition.js";
+import type { View, SelectView } from "./View.js";
 import type { Logger } from "infra/Logger.js";
 import { makeLgonId, type LgonId } from "types/LgonId.js";
 import type { GameStore } from "application/context/modules/GameStore.js";
 import type { UserStore } from "application/context/modules/UserStore.js";
-import { DEFAULT_STEPMODE, type StepMode } from "core/game/entities/LgonUser/UserPreferences.js";
-import { type MessageDirective } from "application/ports/MessagingDirective.js";
-import { LGONID } from "constants.js";
-
-type ViewSendChange =
-{
-	kind: "send" | "edit",
-	msgId: string, // soit on reply soit on edit
-	view: View<DataFlow>
-}
-
-type ViewDeleteChange =
-{
-	kind: "delete",
-	msgId: string,
-}
-
-export type UserViewCtx =
-{
-	stepMode: StepMode,
-	userId: LgonId<"user">
-}
-
-type ViewOptions<T extends DataFlow> =
-{
-	msgBlock: MessageBlock<T>,
-	ctx: FlowContext<T>,
-}
-
-export type ViewChange = ViewSendChange | ViewDeleteChange;
+import type { StepMode } from "core/game/entities/LgonUser/UserPreferences.js";
+import type { FlowMessageDirective, SimpleMessageDirective } from "application/ports/MessagingDirective.js";
+import { getScriptMaker, type ScriptRequest, type Script } from "./Script.js";
+import type { FlowData } from "./FlowInstance.js";
+import { getSelectMaker, type SelectRequest } from "./InteractionHandler.js";
 
 export class ViewStore
 {
-	private views: Map<string, View<any>>;
+	private views: Map<string, View>;
 	static n: number = 0;
 	private min: number;
 
 	constructor(gameStore: GameStore, userStore: UserStore, private readonly logger: Logger)
 	{
-		this.views = new Map<string, View<DataFlow>>();
+		this.views = new Map<string, View>();
 		this.min = 0;
 	}
 
@@ -54,7 +29,7 @@ export class ViewStore
 		return (id);
 	}
 
-	private otherModes<T extends DataFlow>(modes: ModeDefinition<T>[], mode: string)
+	private otherModes(modes: ModeDefinition[], mode: string): string[]
 	{
 		let otherModes: string[] = [];
 		let i: number = 0;
@@ -67,114 +42,102 @@ export class ViewStore
 		return (otherModes);
 	}
 
-	private compactView<T extends DataFlow>(viewOption: ViewOptions<T>): View<T>
+	private makeView(step: MessageDefinition, data: FlowData): View
 	{
-		const step: MessageDefinition<T> = viewOption.msgBlock.steps[0];
-
-		const mode: ModeDefinition<T> | undefined = step.modes.find(mode => mode.mode === step.defaultMode);
+		const mode: ModeDefinition | undefined = step.modes.find(mode => mode.mode === step.defaultMode);
 		if ( !mode )
 			throw Error(""); // TODO
 
+		let scriptMaker: () => Script;
+		if (mode.scriptSwitch.kind === "runtime")	
+			scriptMaker = getScriptMaker({ name: mode.scriptSwitch.name, data: data } as ScriptRequest);
+		else
+		{
+			const script: Script = mode.scriptSwitch.script;
+			scriptMaker = (() => script);
+		}
 
-		const view: View<T> = {
+		let selectMaker: () => SelectBuild;
+		let select: SelectBuild;
+		
+		const view: View = {
 			id: ViewStore.makeViewId(),
-			script: mode.script,
+			key: data.key,
+			script: scriptMaker,
 			interactions: mode.interactions.map( row => row.map(interaction => {
 					if (interaction.kind === 'button')
-					return { model: interaction, enabled: true } as ButtonView<T>
+					return interaction;
 				else
-					return { model: interaction, enabled: true, selected: [] } as SelectView<T>
+				{
+					if (interaction.switch.kind === "const")
+					{
+						select = interaction.switch.build;
+						selectMaker = () => select;
+					}
+					else
+						selectMaker = getSelectMaker( { name: interaction.switch.name, data: data } as SelectRequest );
+					return { ...interaction, build: selectMaker, selected: [] } as SelectView
+				}
 				}) ),
 			otherModes: this.otherModes(step.modes, step.defaultMode),
 			currentMode: step.defaultMode,
 			step: 0,
-			flowData: viewOption.ctx
 		};
-
+		
 		this.views.set(view.id, view);
 		return (view);
 	}
 
-	private longViews<T extends DataFlow>(viewOption: ViewOptions<T>): View<T>[]
+	private compactView(msgBlock: MessageBlock, data: FlowData): View
 	{
-		let views: View<T>[] = [];
+		return (this.makeView(msgBlock.steps[0], data));
+	}
+
+	private longViews(msgBlock: MessageBlock, data: FlowData): View[]
+	{
+		let views: View[] = [];
 
 		let i: number = 0;
-		while (i < viewOption.msgBlock.steps.length)
+		while (i < msgBlock.steps.length)
 		{
-			const step: MessageDefinition<T> = viewOption.msgBlock.steps[i];
-			const mode: ModeDefinition<T> | undefined = step.modes.find(mode => mode.mode === step.defaultMode);
-			if ( !mode )
-				throw Error(""); // TODO
-
-		
-			const view: View<T> = {
-				id: ViewStore.makeViewId(),
-				script: mode.script,
-				interactions: mode.interactions.map( row => row.map(interaction => {
-					if (interaction.kind === 'button')
-						return { model: interaction, enabled: true } as ButtonView<T>
-					else
-						return { model: interaction, enabled: true, selected: [] } as SelectView<T>
-				}) ),
-				otherModes: this.otherModes(step.modes, step.defaultMode),
-				currentMode: step.defaultMode,
-				step: 0,
-				flowData: viewOption.ctx
-			};
-
-			this.views.set(view.id, view);
-			views.push(view);
-
-			i ++;
+			const step: MessageDefinition = msgBlock.steps[i ++];
+			views.push(this.makeView(step, data));
 		}
 		return (views);
 	}
 
-	public fromFlow(directive: MessageDirective<DataFlow, "flow">): View<DataFlow>[]
+	public fromFlow(directive: FlowMessageDirective): View[]
 	{
-		let views: View<DataFlow>[] = [];
+		let views: View[] = [];
 
 		for (const msgBlock of directive.flow)
 		{
-			const stepMode: StepMode = directive.userCtx.stepMode;
-			const flowCtx: FlowContext<DataFlow> =
-			{
-				authorId: directive.userCtx.userId,
-				stepMode: stepMode,
-				step: 0,
-				data: directive.data
-			}
+			const stepMode: StepMode = directive.stepMode;
 
 			if (stepMode === "compact")
-				views.push( this.compactView( { msgBlock: msgBlock, ctx: flowCtx } ) );
+				views.push( this.compactView( msgBlock, directive.data ) );
 			else // "long"
-				views.concat( this.longViews( { msgBlock: msgBlock, ctx: flowCtx } ) );
+				views.push( ...this.longViews( msgBlock, directive.data ) );
 
 		}
 		return (views);
 	}
 
-	public fromScript(directive: MessageDirective<DataFlow, "simple">): View<DataFlow>
+	public fromScript(directive: SimpleMessageDirective): View
 	{
 		return ({
 			id: ViewStore.makeViewId(),
-			script: () => directive.script,
+			key: "",
+			script: (() => directive.script),
 			interactions: [],
 			otherModes: [],
 			currentMode: "default",
 			step: 0,
-			flowData: {
-				authorId: LGONID,
-				stepMode: DEFAULT_STEPMODE,
-				step: 0,
-				data: undefined
-			}
 		});
 	}
 
-	public get<T extends DataFlow>(viewId: LgonId<"view">): View<T> | undefined
+	public get(viewId: LgonId<"view">): View | undefined
 	{
-		return ( this.views.get(viewId) as View<T>);
+		return ( this.views.get(viewId) as View);
 	}
 };

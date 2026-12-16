@@ -1,4 +1,3 @@
-import type { DataFlow } from "application/messaging/model/Flow.js";
 import type { MessagingDirective } from "application/ports/MessagingDirective.js";
 import type { LgonId } from "types/LgonId.js";
 
@@ -13,6 +12,6 @@ export abstract class MessagingPort
 {
 	constructor(public readonly kind: AdapterKind) {}
 
-	abstract execute(directive: MessagingDirective<DataFlow>): Promise<void>;
+	abstract execute<A extends AdapterKind>(directive: MessagingDirective<A>): Promise<void>;
 	abstract register(id: LgonId<"adapter">, rsc: any): void;
 };

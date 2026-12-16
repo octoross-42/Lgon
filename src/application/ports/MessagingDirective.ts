@@ -1,24 +1,35 @@
 import type { LgonId } from "types/LgonId.js";
-import type { DataFlow, Flow } from "../messaging/model/Flow.js";
-import type { UserViewCtx } from "../messaging/model/ViewStore.js";
-import type { Script, View } from "../messaging/model/View.js";
+import type { FlowDefinition } from "../messaging/model/FlowDefinition.js";
+import type { View } from "../messaging/model/View.js";
 import type { AdapterKind, AdapterSourceKind } from "./MessagingPort.js";
+import type { FlowData } from "application/messaging/model/FlowInstance.js";
+import type { StepMode } from "core/game/entities/LgonUser/UserPreferences.js";
+import type { Script } from "application/messaging/model/Script.js";
 
 export type MessageDirectiveKind = "flow" | "simple" | "view";
 
-export type MessageDirective<T extends DataFlow, D extends MessageDirectiveKind> = D extends "simple" ? {
+export type SimpleMessageDirective =
+{
 	kind: "simple",
 	script: Script
-} : (D extends "flow" ? {
+};
+
+export type FlowMessageDirective =
+{
 	kind: "flow",
-	flow: Flow<T>,
-	userCtx: UserViewCtx,
-	data: T
-} :
+	flow: FlowDefinition,
+	data: FlowData,
+	stepMode: StepMode
+};
+
+export type ViewMessageDirective =
 {
 	kind: "view",
 	viewId: LgonId<"view">
-});
+};
+
+export type MessageDirective = SimpleMessageDirective | FlowMessageDirective | ViewMessageDirective;
+
 
 export type MessagingSource<A extends AdapterKind> =
 {
@@ -26,6 +37,8 @@ export type MessagingSource<A extends AdapterKind> =
 	adapter: A,
 	kind: AdapterSourceKind<A>
 }
+export type AnyMessagingSource = AdapterKind extends infer A ? A extends AdapterKind ? MessagingSource<A>: never : never;
+
 
 export type DiscordTargetKind = "reply" | "edit-reply" | "update" | "delete" | "dm" | "follow-up" | "delete-reply";
 export type MessagingTargetKind<A extends AdapterKind> =
@@ -33,7 +46,7 @@ export type MessagingTargetKind<A extends AdapterKind> =
 	never;
 
 export type MessagingIntention = "reply" | "error" | "auto-update" | "update" | "delete" | "dm" | "personal-reply";
-type SimpleIntention = Exclude<MessagingIntention, "auto-update">;
+type StraightIntention = Exclude<MessagingIntention, "auto-update">;
 
 export type MessagingRoute<A extends AdapterKind> =
 {
@@ -42,30 +55,29 @@ export type MessagingRoute<A extends AdapterKind> =
 	adapterId: LgonId<"adapter">,
 	originAdapter: A
 };
+// export type AnyMessagingRoute = AdapterKind extends infer A ? A extends AdapterKind ? MessagingRoute<A>: never: never;
 
-export type MessagingTarget =
+export type MessagingTarget<A extends AdapterKind> =
 {
-	kind: MessagingTargetKind<AdapterKind>;
+	kind: MessagingTargetKind<A>;
 	adapterId: LgonId<"adapter">,
 };
 
-export type MessagingRequest<T extends DataFlow, D extends MessageDirectiveKind> =
+export type MessagingRequest<A extends AdapterKind> =
 {
-	msg: MessageDirective<T, D>,
-	intention: SimpleIntention,
-	source: MessagingSource<AdapterKind>
+	msg: MessageDirective,
+	intention: StraightIntention,
+	source: MessagingSource<A>
 } |
 {
-	msg: MessageDirective<T, D>,
+	msg: MessageDirective,
 	intention: "auto-update",
-	source: MessagingSource<AdapterKind>
+	source: MessagingSource<A>
 	propagateIds: Set<LgonId<"property">>
 }
 
-export type AnyMessagingRequest<T extends DataFlow> = T extends DataFlow ? MessagingRequest<T, MessageDirectiveKind>: never;
-
-export type MessagingDirective<T extends DataFlow> =
+export type MessagingDirective<A extends AdapterKind> =
 {
-	views: View<T>[],
-	route: MessagingRoute<AdapterKind>
+	views: View[],
+	route: MessagingRoute<A>,
 };

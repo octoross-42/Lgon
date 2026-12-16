@@ -1,32 +1,37 @@
-import type { Flow, FlowContext, SwitchGameDataFlow } from "application/messaging/model/Flow.js";
-import { SwitchGameScript } from "./scripts/switchGame.js";
-import { enableSwitchToNewGameInteraction } from "./interactions/enable.js";
+import type { FlowDefinition } from "application/messaging/model/FlowDefinition.js";
 
-export const SwitchGameFlow: Flow<SwitchGameDataFlow> =
+export const SwitchGameFlow: FlowDefinition =
 [{
 	id: "SwitchGame",
 	steps: [{
 		defaultMode: "basic",
 		modes: [{
 			mode: "basic",
-			script: SwitchGameScript,
+			scriptSwitch: {
+				kind: "const",
+				script: {
+					title: "Change game",
+					description: "You are already in a game",
+					fields: [ { name: "", value: "Do you want to change game ?" } ]
+				}
+			},
 			interactions: [[
 			{
-				id: "switch_game",
+				actionName: "switch_game",
 				kind: "button",
 				build: {
 					label: "Switch",
 					style: "green",
-					enabled: enableSwitchToNewGameInteraction
+					enabled: true
 				}
 			},
 			{
-				id: "cancel_msg",
+				actionName: "cancel_msg",
 				kind: "button",
 				build: {
 					label: "Don't",
 					style: "red",
-					enabled: (ctx: FlowContext<SwitchGameDataFlow>) => true
+					enabled: true
 				}
 			}]]
 		}]

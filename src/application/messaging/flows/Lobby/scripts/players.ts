@@ -1,10 +1,10 @@
 import type { Game } from "core/game/entities/Game/Game.js";
-import type { Script } from "application/messaging/model/View.js";
-import type { FlowContext, GameDataFlow } from "application/messaging/model/Flow.js";
+import type { Script } from "application/messaging/model/Script.js";
+import type { GameFlowData } from "application/messaging/model/FlowInstance.js";
 
-export function LobbyPlayersScript(ctx: FlowContext<GameDataFlow>): Script
+export function LobbyPlayersScript(data: GameFlowData): Script
 {
-	const game: Game | undefined = ctx.data.gameStore.get(ctx.data.gameId);
+	const game: Game | undefined = data.gameStore.get(data.gameId);
 	if ( !game )
 		return ({
 			title: "Players",
@@ -21,7 +21,7 @@ export function LobbyPlayersScript(ctx: FlowContext<GameDataFlow>): Script
 	
 	return ({
 		title: "Players",
-		description: `*\`${ctx.data.gameId}\`*`,
+		description: `*\`${data.gameId}\`*`,
 		fields: [
 			{
 				name: "",

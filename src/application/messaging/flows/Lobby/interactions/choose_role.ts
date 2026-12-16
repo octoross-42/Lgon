@@ -1,13 +1,20 @@
 import type { RoleDescription } from "application/context/modules/LgonRoleGeneratorRegistry.js";
-import type { FlowContext, GameDataFlow, SelectOption } from "application/messaging/model/Flow.js";
+import type { SelectBuild, SelectOption } from "application/messaging/model/FlowDefinition.js";
+import type { GameFlowData } from "application/messaging/model/FlowInstance.js";
 
-export function ChooseRoleOptions(ctx: FlowContext<GameDataFlow>): SelectOption[]
+export function ChooseRoleOptions(data: GameFlowData): SelectBuild
 {
 	let options: SelectOption[] = [];
 
-	const descriptions: RoleDescription[] = ctx.data.gameStore.availableRoles.getDescriptions();
+	const descriptions: RoleDescription[] = data.gameStore.availableRoles.getDescriptions();
 	for (const description of descriptions)
 		options.push( { label: description.name, value: description.id, description: description.description } );
 
-	return (options);
+	return ({
+		placeholder: "Please choose a role",
+		minValues: 1,
+		maxValues: descriptions.length,
+		options: options,
+		enabled: true
+	});
 }

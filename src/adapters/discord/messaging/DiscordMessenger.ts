@@ -1,12 +1,13 @@
 import { AdapterKind, MessagingPort } from "application/ports/MessagingPort.js";
 import { type Client, EmbedBuilder, Message, type User, BaseMessageOptions, type ChatInputCommandInteraction, type MessageContextMenuCommandInteraction, type UserContextMenuCommandInteraction, type PrimaryEntryPointCommandInteraction, type AnySelectMenuInteraction, type ButtonInteraction, type ModalSubmitInteraction, InteractionReplyOptions, Channel, SendableChannels, InteractionResponse } from "discord.js";
-import type { Script, View } from "application/messaging/model/View.js";
+import type { View } from "application/messaging/model/View.js";
 import { ComponentMaker } from "./ComponentMaker.js";
 import type { DiscordMessagingCache } from "../store/DiscordMessagingCache.js";
 import type { Logger } from "infra/Logger.js";
-import type { DataFlow } from "application/messaging/model/Flow.js";
-import type { MessageDirective, MessagingDirective, MessagingRoute, MessagingTarget, MessagingTargetKind } from "application/ports/MessagingDirective.js";
+import type { MessagingDirective, MessagingRoute, MessagingTarget, MessagingTargetKind } from "application/ports/MessagingDirective.js";
 import { makeLgonId, type LgonId } from "types/LgonId.js";
+import type { Script } from "application/messaging/model/Script.js";
+import { FlowData } from "application/messaging/model/FlowInstance.js";
 
 type DiscordRepliable = ChatInputCommandInteraction | MessageContextMenuCommandInteraction | UserContextMenuCommandInteraction | PrimaryEntryPointCommandInteraction | AnySelectMenuInteraction | ButtonInteraction | ModalSubmitInteraction | Message;
 type DiscordEditable = InteractionResponse | Message;
@@ -51,14 +52,15 @@ export class DiscordMessenger extends MessagingPort
 	}
 
 
-	private makeMsgPayload<T extends DataFlow>(view: View<T>): MessagingOptions
+	private makeMsgPayload(view: View): MessagingOptions
+	// obligated to make T extends FlowData because view.script can only accept the right type
 	{
-		let embed: EmbedBuilder = this.makeDiscordEmbed(view.script(view.flowData));
+		let embed: EmbedBuilder = this.makeDiscordEmbed(view.script());
 	
 		return ({
 			embeds: [embed],
 			allowedMentions: { repliedUser: false },
-			components: this.componentMaker.make( view.interactions, view.id, view.flowData )
+			components: this.componentMaker.make( view.interactions, view.id, view.key )
 		});
 	}
 
@@ -155,7 +157,7 @@ export class DiscordMessenger extends MessagingPort
 		}
 	}
 
-	public async execute(directive: MessagingDirective<DataFlow>): Promise<void>
+	public async execute(directive: MessagingDirective<"discord">): Promise<void>
 	{
 		const RESPONDING_TARGET_METHODS = new Map<MessagingTargetKind<"discord">, string>([
 			["reply", "reply"],
@@ -180,7 +182,7 @@ export class DiscordMessenger extends MessagingPort
 			return ;
 		}
 
-		const target: MessagingTarget =
+		const target: MessagingTarget<"discord"> =
 		{
 			kind: targetKind,
 			adapterId: directive.route.adapterId

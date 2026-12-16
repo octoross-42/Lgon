@@ -1,12 +1,11 @@
-import type { DataFlow } from "application/messaging/model/Flow.js";
-import type { AnyMessagingRequest, MessagingSource } from "application/ports/MessagingDirective.js";
+import type { MessagingRequest, MessagingSource } from "application/ports/MessagingDirective.js";
 import type { AdapterKind } from "application/ports/MessagingPort.js";
 import type { Logger } from "infra/Logger.js";
-import { LgonId } from "types/LgonId.js";
+import type { LgonId } from "types/LgonId.js";
 
 export interface Usecase
 {
-	run(...args: any): Promise<AnyMessagingRequest<DataFlow>[]> | AnyMessagingRequest<DataFlow>[];
+	run<A extends AdapterKind>(authorId: LgonId<"user">, authorName: string, source: MessagingSource<A>, ...args: any): Promise<MessagingRequest<A>[]> | MessagingRequest<A>[];
 }
 
 export class UsecasesRegistry
@@ -14,9 +13,9 @@ export class UsecasesRegistry
 	constructor(private readonly usecases: Record<string, Usecase>,
 				private readonly logger: Logger){}
 
-	run(usecaseName: string, authorId: LgonId<"user">, source: MessagingSource<AdapterKind>, ...args: any): Promise<AnyMessagingRequest<DataFlow>[]> | AnyMessagingRequest<DataFlow>[]
+	run<A extends AdapterKind>(usecaseName: string, authorId: LgonId<"user">, authorName: string, source: MessagingSource<A>, ...args: any): Promise<MessagingRequest<A>[]> | MessagingRequest<A>[]
 	{
 		this.logger.event( { code: "USECASE", data: { userId: authorId ,command: usecaseName } } );
-		return (this.usecases[usecaseName].run(authorId, source, ...args));
+		return (this.usecases[usecaseName].run(authorId, authorName, source, ...args));
 	}
 }

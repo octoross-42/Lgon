@@ -1,11 +1,11 @@
 import type { Game } from "core/game/entities/Game/Game.js";
 import type { RoleStock } from "core/game/entities/Game/modules/PickedRoleRegistry.js";
-import type { Script } from "application/messaging/model/View.js";
-import type { FlowContext, GameDataFlow } from "application/messaging/model/Flow.js";
+import type { GameFlowData } from "application/messaging/model/FlowInstance.js";
+import type { Script } from "application/messaging/model/Script.js";
 
-export function LobbyRolesScript(ctx: FlowContext<GameDataFlow>): Script
+export function LobbyRolesScript(data: GameFlowData): Script
 {
-	const game: Game | undefined = ctx.data.gameStore.get(ctx.data.gameId);
+	const game: Game | undefined = data.gameStore.get(data.gameId);
 	if ( !game )
 		return ({
 			title: "Roles",
@@ -23,7 +23,7 @@ export function LobbyRolesScript(ctx: FlowContext<GameDataFlow>): Script
 	
 	return ({
 		title: "Roles",
-		description: `*\`${ctx.data.gameId}\`*`,
+		description: `*\`${data.gameId}\`*`,
 		fields: [
 			{
 				name: "Role",

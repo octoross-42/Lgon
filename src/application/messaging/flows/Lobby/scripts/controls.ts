@@ -1,11 +1,11 @@
-import type { Script } from "application/messaging/model/View.js";
-import type { FlowContext, GameDataFlow } from "application/messaging/model/Flow.js";
+import type { Script } from "application/messaging/model/Script.js";
+import type { GameFlowData } from "application/messaging/model/FlowInstance.js";
 
-export function LobbyControlsScript(ctx: FlowContext<GameDataFlow>): Script
+export function LobbyControlsScript(data: GameFlowData): Script
 {
 	return ({
 		title: "Controls",
-		description: `*\`${ctx.data.gameId}\`*`,
+		description: `*\`${data.gameId}\`*`,
 		fields: [
 			{
 				name: "",

@@ -20,24 +20,27 @@ export type LgonId<K extends LgonIdKind> = string & {
 
 export function makeLgonId<K extends LgonIdKind>(kind: K, id: string): LgonId<K>
 {
-	return (`${kind}:${id}` as LgonId<K>);
+	// return (`${kind}:${id}` as LgonId<K>);
+	return (id as LgonId<K>);
 }
 
 export function makeLgonIdFrom<K extends LgonIdKind>(kind: K, id: LgonId<LgonIdKind>): LgonId<K>
 {
-	return (`${kind}:${id.slice(id.indexOf(":") + 1)}` as LgonId<K>);	// si : pas trouvé indexOf == -1 -> indexOf + 1 = 0, slice renvoie la chaine entiere
+	// return (`${kind}:${id.slice(id.indexOf(":") + 1)}` as LgonId<K>);	// si : pas trouvé indexOf == -1 -> indexOf + 1 = 0, slice renvoie la chaine entiere
+	return (id as LgonId<K>);
 }
 
-export function getLgonIdKind(lgonId: LgonId<LgonIdKind>): LgonIdKind
-{
-	 const index = lgonId.indexOf(":");
-	return (lgonId.slice(0, index) as LgonIdKind)
-}
+// export function getLgonIdKind(lgonId: LgonId<LgonIdKind>): LgonIdKind
+// {
+// 	 const index = lgonId.indexOf(":");
+// 	return (lgonId.slice(0, index) as LgonIdKind)
+// }
 
 export function getLgonId(lgonId: LgonId<LgonIdKind>): string
 {
-	 const index = lgonId.indexOf(":");
-	return (lgonId.slice(index + 1))
+	//  const index = lgonId.indexOf(":");
+	// return (lgonId.slice(index + 1))
+	return (lgonId as string);
 }
 
 const NUMERIC_BASE = [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];

@@ -1,26 +1,31 @@
-import type { LgonContext } from "application/context/LgonContext.js";
+import { LgonContext } from "application/context/LgonContext.js";
 import { MessageFlags, type Client, type Interaction, type User } from "discord.js";
-import { ButtonId, SelectId } from "application/messaging/loadInteractions.js";
+import type { ButtonActionName, SelectActionName } from "application/messaging/loadInteractions.js";
 import { type InteractionCode, INTERACTION_CODES } from "application/errors/InteractionError.js";
-import { LgonId, makeLgonId } from "types/LgonId.js";
+import { type LgonId, makeLgonId } from "types/LgonId.js";
 
 import { runWithTrace } from 'infra/trace.js';
 import { MessagingSource } from "application/ports/MessagingDirective.js";
 
 type InteractionArgs =
 {
-	id: string,
-	name: string,
-	viewId: LgonId<"view">
+	actionName: string,
+	localId: string,
+	viewId: LgonId<"view">,
+	keys: string[]
 };
 
 function parseInteraction(str: string): InteractionArgs
 {
 	const splitted = str.split(":");
+	if (splitted.length < 4)
+		throw (Error("TODO"));
+
 	return ({
-		id: splitted[0],
-		name: splitted[1],
-		viewId: splitted.slice(2).join(":") as LgonId<"view">
+		actionName: splitted[0],
+		viewId: splitted[1] + ":" + splitted[2] as LgonId<"view">,
+		localId: splitted[3],
+		keys: splitted[3].split(".")
 	});
 }
 
@@ -28,10 +33,10 @@ export async function onInteraction(lgon: LgonContext, bot: Client, interaction:
 {
 	if (interaction.isMessageComponent())
 	{
-		const { id, name, viewId } = parseInteraction(interaction.customId);
+		const { actionName, localId, viewId, keys } = parseInteraction(interaction.customId);
 		const discordId: LgonId<"adapter"> = makeLgonId("adapter", interaction.id);
 
-		if ( !lgon.interactions.has(id) )
+		if ( !lgon.interactions.has(actionName) )
 			return ;
 
 		await interaction.deferReply( { flags: MessageFlags.Ephemeral } );
@@ -48,15 +53,15 @@ export async function onInteraction(lgon: LgonContext, bot: Client, interaction:
 		let errorCode: InteractionCode = INTERACTION_CODES.OK;
 
 		if (interaction.isButton())
-			errorCode = await lgon.interactions.button(id as ButtonId, userId, viewId, source);
+			errorCode = await lgon.interactions.button(actionName as ButtonActionName, viewId, keys, userId, source);
 
 		else if (interaction.isStringSelectMenu())
-			errorCode = await lgon.interactions.select(id as SelectId, name, userId, interaction.values, viewId as LgonId<"view">, source);
+			errorCode = await lgon.interactions.select(actionName as SelectActionName, viewId, localId, keys, userId, source, interaction.values);
 		
 		if (errorCode === INTERACTION_CODES.OK)
 			interaction.deleteReply();
 		else
-			lgon.flowRunner.run( {
+			lgon.flowRunner.run( [{
 				msg: {
 					kind: "simple",
 					script: {
@@ -65,7 +70,7 @@ export async function onInteraction(lgon: LgonContext, bot: Client, interaction:
 					},
 				intention: "error",
 				source: source					
-			});	// TODO : faire une gestion d'erreur plus générale, avec pe channel erreur ? jsp debrouille toi <3
+			}]);	// TODO : faire une gestion d'erreur plus générale, avec pe channel erreur ? jsp debrouille toi <3
 	}
 	
 	else if (interaction.isChatInputCommand())

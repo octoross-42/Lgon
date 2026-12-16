@@ -1,12 +1,12 @@
-import { type UserViewCtx, ViewStore } from "./ViewStore.js";
-import type { Flow, DataFlow } from "./Flow.js";
-import type { MessageDirective, MessageDirectiveKind, MessagingRequest } from "application/ports/MessagingDirective.js";
+import { ViewStore } from "./ViewStore.js";
+import type { MessageDirective, MessageDirectiveKind, MessagingRequest, SimpleMessageDirective } from "application/ports/MessagingDirective.js";
 import type { AdapterKind, AdapterSourceKind, MessagingPort } from "application/ports/MessagingPort.js";
 import type { Logger } from "infra/Logger.js";
 import type { GameStore } from "application/context/modules/GameStore.js";
 import type { UserStore } from "application/context/modules/UserStore.js";
 import type { View } from "./View.js";
 import type { LgonId } from "types/LgonId.js";
+import { GameFlowData, SwitchGameFlowData } from "./FlowInstance.js";
 
 type ViewBinding<A extends AdapterKind> =
 {
@@ -36,34 +36,28 @@ export class FlowRunner
 		this.messengers[kind].register(id, rsc);
 	}
 
-	private getViewsFromRequest(msg: MessageDirective<DataFlow, MessageDirectiveKind>): View<DataFlow>[] | undefined
+	private getViewsFromRequest(msg: MessageDirective): View[] | undefined
 	{
-		let views: View<DataFlow>[] | undefined = undefined;
-
 		switch (msg.kind)
 		{
 			case ("flow"):
-				views = this.viewStore.fromFlow(msg);
-				break ;
+				return (this.viewStore.fromFlow(msg));
 			case ("simple"):
-				views = [ this.viewStore.fromScript(msg) ];
-				break ;
+				return ([ this.viewStore.fromScript(msg)]);
 			case ("view"):
 			{
 
-				const view: View<DataFlow> | undefined = this.viewStore.get(msg.viewId);
+				const view: View | undefined = this.viewStore.get(msg.viewId);
 				if ( !view )
 					return (undefined);
-				views = [ view ];
+				return ([view]);
 			}
 		}
-		return (views);
 	}
 
-	async run(request: MessagingRequest<DataFlow, MessageDirectiveKind>): Promise<void>
-	// TODO : factoriser les requests, faire tourner un bus, faire en sorte qu'une requete n'update pas des messages plusieurs fois, puis filtrer les changements toutes les ... ms
+	private async runRequest<A extends AdapterKind>(request: MessagingRequest<A>): Promise<void>
 	{
-		const views: View<DataFlow>[] | undefined = this.getViewsFromRequest(request.msg);
+		const views: View[] | undefined = this.getViewsFromRequest(request.msg);
 		if ( !views )
 			return ;
 
@@ -80,7 +74,7 @@ export class FlowRunner
 			return ;
 		
 		let toUpdate: ViewBinding<AdapterKind> | undefined;
-		let view: View<DataFlow> | undefined;
+		let view: View | undefined;
 		request.propagateIds.forEach(propertyId =>
 		{
 			toUpdate = this.propertiesDeps.get(propertyId);
@@ -99,5 +93,14 @@ export class FlowRunner
 				}
 			});
 		});
+	}
+
+	async run<A extends AdapterKind>(requests: MessagingRequest<A>[]): Promise<void>
+	// TODO : factoriser les requests, faire tourner un bus, faire en sorte qu'une requete n'update pas des messages plusieurs fois, puis filtrer les changements toutes les ... ms
+	{
+		let i: number = 0;
+		while (i < requests.length)
+			this.runRequest(requests[i ++]);	
+		
 	}
 }

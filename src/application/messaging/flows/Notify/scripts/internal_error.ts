@@ -1,4 +1,4 @@
-import type { Script } from "application/messaging/model/View.js";
+import type { Script } from "application/messaging/model/Script.js";
 
 export const InternalErrorScript: Script =
 {

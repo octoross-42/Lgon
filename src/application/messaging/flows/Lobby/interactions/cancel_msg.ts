@@ -1,4 +1,3 @@
-import type { GameDataFlow } from "application/messaging/model/Flow.js";
 import type { FlowRunner } from "application/messaging/model/FlowRunner.js";
 import { ButtonHandler } from "application/messaging/model/InteractionHandler.js";
 import type { View } from "application/messaging/model/View.js";
@@ -15,9 +14,9 @@ export class CancelMsgHandler extends ButtonHandler
 				flowRunner: FlowRunner,
 				logger: Logger) { super("update", viewStore, flowRunner, logger); }
 	
-	async run(authorId: LgonId<"user">, viewId: LgonId<"view">, source: MessagingSource<AdapterKind>): Promise<InteractionCode>
+	async run(viewId: LgonId<"view">, keys: string[], authorId: LgonId<"user">, source: MessagingSource<AdapterKind>): Promise<InteractionCode>
 	{
-		const view: View<GameDataFlow> | undefined = this.viewStore.get(viewId as LgonId<"view">);
+		const view: View | undefined = this.viewStore.get(viewId as LgonId<"view">);
 		if ( !view )
 		{
 			this.logger.event( { code: "NOT_FOUND", data: { what: "view", whatId: viewId, ctx: `add_role handler triggered by ${authorId}` } } );
@@ -25,11 +24,11 @@ export class CancelMsgHandler extends ButtonHandler
 		}
 
 		this.flowRunner.run(
-					{
+					[{
 						msg: { kind: "view", viewId: viewId },
 						source: source,
 						intention: "delete"
-					},
+					}],
 		
 				);
 

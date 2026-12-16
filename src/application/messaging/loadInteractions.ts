@@ -9,11 +9,11 @@ import { RmRoleHandler } from "./flows/Lobby/interactions/rm_role.js";
 import { BasicSelectHandler } from "./flows/Lobby/interactions/basic_select.js";
 import { CancelMsgHandler } from "./flows/Lobby/interactions/cancel_msg.js";
 
-export type ButtonId = "start_game" | "pause_game" | "restart_game" |
+export type ButtonActionName = "start_game" | "pause_game" | "restart_game" |
 							"switch_game" | "join_game" | "leave_game" |
 							"add_role" | "rm_role" |
 							"cancel_msg";
-export type SelectId = "basic_select";
+export type SelectActionName = "basic_select";
 
 export function loadInteractions(viewStore: ViewStore,gameStore: GameStore, userStore: UserStore, flowRunner: FlowRunner, logger: Logger): InteractionRegistry 
 {

@@ -1,11 +1,10 @@
-import type { Script } from "application/messaging/model/View.js";
-import type { FlowContext, SwitchGameDataFlow } from "application/messaging/model/Flow.js";
-import type { Game } from "core/game/entities/Game/Game.js";
+import type { Script } from "application/messaging/model/Script.js";
+import type { SwitchGameFlowData } from "application/messaging/model/FlowInstance.js";
 import type { LgonUser } from "core/game/entities/LgonUser/LgonUser.js";
 
-export function SwitchGameScript(ctx: FlowContext<SwitchGameDataFlow>): Script
+export function SwitchGameScript(data: SwitchGameFlowData): Script
 {	
-	const user: LgonUser | undefined = ctx.data.userStore.get(ctx.data.userId);
+	const user: LgonUser | undefined = data.userStore.get(data.userId);
 	if ( !user )
 	{
 		return ({

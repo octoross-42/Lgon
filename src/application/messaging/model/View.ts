@@ -1,36 +1,35 @@
 import type { LgonId } from "types/LgonId.js";
-import type { ButtonInteractionModel, FlowContext, DataFlow, SelectInteractionModel } from "./Flow.js";
-import type { MessagingTarget } from "application/ports/MessagingDirective.js";
+import type { SelectBuild, ButtonDefinition } from "./FlowDefinition.js";
+import type { Script } from "./Script.js";
+import type { SelectActionName } from "../loadInteractions.js";
 
-export type ButtonView<T extends DataFlow> =
+// export type ButtonView = ButtonDefinition donc useless
+// {
+// 	kind: "button",
+// 	build: ButtonBuild,
+// 	id: ButtonActionName
+// }
+export type SelectView =
 {
-	model: ButtonInteractionModel<T>,
-	enabled: boolean
-}
-
-export type SelectView<T extends DataFlow> =
-{
-	model: SelectInteractionModel<T>,
-	enabled: boolean,
+	kind: "select",
+	build: () => SelectBuild,
+	actionName: SelectActionName,
+	localId: string,
 	selected: string[]
 }
 
-export type InteractionView<T extends DataFlow> = SelectView<T> | ButtonView<T>;
+export type InteractionView = SelectView | ButtonDefinition;
 
-export type Script =
-{
-	title: string,
-	description?: string,
-	fields: { name: string, value: string, inline?: boolean }[]
-}
 
-export type View<T extends DataFlow> =
+export type View =
 {
 	id: LgonId<"view">,
-	script: (ctx: FlowContext<T>) => Script,
-	interactions: InteractionView<T>[][],
+	script: () => Script,
+	interactions: InteractionView[][],
 	otherModes: string[],
 	currentMode: string,
 	step: number,
-	flowData: FlowContext<T>
+	key: string						// ensemble de LgonId -> gameId / gameId:userId / ...
+	// pour le moment pas de multipaging pour gerer les limites de caracteres -> TODO
 }
+

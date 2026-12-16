@@ -1,17 +1,10 @@
-import type { Flow, GameDataFlow } from "../../model/Flow.js";
-import { enableGameSetupInteraction } from "./interactions/enable.js";
-import { ChooseRoleOptions } from "./interactions/choose_role.js";
-import { LobbyControlsScript } from "./scripts/controls.js";
-import { LobbyPlayersScript } from "./scripts/players.js";
-import { LobbyPresetRolesScript } from "./scripts/preset_roles.js";
-import { LobbyRolesScript } from "./scripts/roles.js";
-import { SelectNumberOptions } from "./interactions/select_number.js";
+import type { FlowDefinition } from "application/messaging/model/FlowDefinition.js";
 
 // playersIds // TODO max 1024 caracteres -> envoyer plusieurs fields
 // 				.map(id => `- <@${id}>`)
 // 				.join("\n"),
 
-export const LobbyFlow: Flow<GameDataFlow> = 
+export const LobbyFlow: FlowDefinition = 
 [{
 	id: "Lobby-controls",
 	steps: [
@@ -20,34 +13,34 @@ export const LobbyFlow: Flow<GameDataFlow> =
 		modes: [
 		{
 			mode: "basic",
-			script: LobbyControlsScript,
+			scriptSwitch: { kind: "runtime", name: "lobby-controls" },
 			interactions: [
 				[
 					{
-						id: "start_game",
+						actionName: "start_game",
 						kind: "button",
 						build: {
 							label: "Start",
 							style: "green",
-							enabled: enableGameSetupInteraction
+							enabled: true
 						},
 					},
 					{
-						id: "pause_game",
+						actionName: "pause_game",
 						kind: "button",
 						build: {
 							label: "Pause",
 							style: "grey",
-							enabled: enableGameSetupInteraction
+							enabled: true
 						},
 					},
 					{
-						id: "restart_game",
+						actionName: "restart_game",
 						kind: "button",
 						build: {
 							label: "Restart",
 							style: "grey",
-							enabled: enableGameSetupInteraction			
+							enabled: true			
 						},
 					},
 					// {
@@ -84,25 +77,25 @@ export const LobbyFlow: Flow<GameDataFlow> =
 		modes: [
 		{
 			mode: "basic",
-			script: LobbyPlayersScript,
+			scriptSwitch: { kind: "runtime", name: "lobby-players" },
 			interactions: [ 
 			[
 				{
-					id: "join_game",
+					actionName: "join_game",
 					kind: "button",
 					build: {
 						label: "Join",
 						style: "green",
-						enabled: enableGameSetupInteraction			
+							enabled: true	
 					},
 				},
 				{
-					id: "leave_game",
+					actionName: "leave_game",
 					kind: "button",
 					build: {
 						label: "Leave",
 						style: "grey",
-						enabled: enableGameSetupInteraction			
+						enabled: true
 					},
 				}
 			]]
@@ -117,92 +110,83 @@ export const LobbyFlow: Flow<GameDataFlow> =
 		modes: [
 		{
 			mode: "manual",
-			script: LobbyRolesScript,
+			scriptSwitch: { kind: "runtime", name: "lobby-roles" },
 			interactions: [
 			[
 				{
-					id: "basic_select",
-					name: "choose_role",
+					actionName: "basic_select",
+					localId: "choose_role",
 					kind: "select",
-					build: {
-						placeholder: "Select role",
-						options: ChooseRoleOptions,
-						minValues: 1,
-						maxValues: -1,
-						enabled: enableGameSetupInteraction
+					switch: {
+						kind: "runtime",
+						name: "choose_role"
 					},
 				}
 			],
 			[
 				{
-					id: "basic_select",
-					name: "role_count",
+					actionName: "basic_select",
+					localId: "role_count",
 					kind: "select",
-					build: {
-						placeholder: "Select role count",
-						options: SelectNumberOptions,
-						minValues: 1,
-						maxValues: 1,
-						enabled: enableGameSetupInteraction
+					switch: {
+						kind: "runtime",
+						name: "choose_role_count"
 					},
 				}
 			],
 			[
 				{
-					id: "add_role",
+					actionName: "add_role",
 					kind: "button",
 					build: {
 						label: "+",
 						style: "green",
-						enabled: enableGameSetupInteraction
+						enabled: true
 					},
 				},
 				{
-					id: "rm_role",
+					actionName: "rm_role",
 					kind: "button",
 					build: {
 						label: "-",
 						style: "grey",
-						enabled: enableGameSetupInteraction			
+						enabled: true
 					},
 				}
 			]]
 		},
 		{
 			mode: "preset",
-			script: LobbyPresetRolesScript,
+			scriptSwitch: { kind: "runtime", name: "lobby-preset-roles" },
 			interactions: [
 			[
 				{
-					id: "basic_select",
-					name: "choose_role",
+					actionName: "basic_select",
+					localId: "choose_role",
 					kind: "select",
-					build: {
-						placeholder: "Select role",
-						options: ChooseRoleOptions,
-						minValues: 1,
-						maxValues: 1,
-						enabled: enableGameSetupInteraction
+					switch: {
+						kind: "runtime",
+						name: "choose_role"
 					},
 				}
 			],
 			[
 				{
-					id: "add_role",
+					actionName: "add_role",
 					kind: "button",
 					build: {
 						label: "+",
 						style: "green",
-						enabled: enableGameSetupInteraction
+						enabled: true
 					},
 				},
 				{
-					id: "rm_role",
+					actionName: "rm_role",
 					kind: "button",
 					build: {
 						label: "-",
 						style: "grey",
-						enabled: enableGameSetupInteraction
+						enabled: true
 					},
 				}
 			]]

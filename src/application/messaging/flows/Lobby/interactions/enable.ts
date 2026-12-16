@@ -1,26 +1,26 @@
-import type { FlowContext, GameDataFlow, SwitchGameDataFlow } from "application/messaging/model/Flow.js";
+import type { GameFlowData, SwitchGameFlowData } from "application/messaging/model/FlowInstance.js";
 import type { Game } from "core/game/entities/Game/Game.js";
 import type { LgonUser } from "core/game/entities/LgonUser/LgonUser.js";
 
-export function enableGameSetupInteraction(ctx: FlowContext<GameDataFlow>)
+export function enableGameSetupInteraction(data: GameFlowData)
 {
-	const game: Game | undefined = ctx.data.gameStore.get(ctx.data.gameId);
+	const game: Game | undefined = data.gameStore.get(data.gameId);
 	if ( !game )
 		return (false);
 	return (game.phase === "setup");
 }
 
-export function enableLeaveGameInteraction(ctx: FlowContext<GameDataFlow>)
+export function enableLeaveGameInteraction(data: GameFlowData)
 {
-	const game: Game | undefined = ctx.data.gameStore.get(ctx.data.gameId);
+	const game: Game | undefined = data.gameStore.get(data.gameId);
 	if ( !game )
 		return (false);
 	return (game.phase === "setup");
 }
 
-export function enableSwitchToNewGameInteraction(ctx: FlowContext<SwitchGameDataFlow>)
+export function enableSwitchToNewGameInteraction(data: SwitchGameFlowData)
 {
-	const user: LgonUser | undefined = ctx.data.userStore.get(ctx.data.userId);
+	const user: LgonUser | undefined = data.userStore.get(data.userId);
 	if ( !user )
 		return (false);
 	if ( !user.game )

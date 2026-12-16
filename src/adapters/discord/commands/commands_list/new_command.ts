@@ -2,11 +2,10 @@ import type { Message } from "discord.js";
 import type { CommandMeta } from "../entity/CommandMeta.js";
 import { Command } from "../entity/Command.js";
 import type { LgonContext } from "application/context/LgonContext.js";
-import { LgonId, makeLgonId } from "types/LgonId.js";
+import { makeLgonId } from "types/LgonId.js";
 import type { DiscordMessagingCache } from "adapters/discord/store/DiscordMessagingCache.js";
 import { Logger } from "infra/Logger.js";
-import type { AnyMessagingRequest, MessagingSource } from "application/ports/MessagingDirective.js";
-import type { DataFlow } from "application/messaging/model/Flow.js";
+import type { MessagingRequest, MessagingSource } from "application/ports/MessagingDirective.js";
 import { AdapterKind } from "application/ports/MessagingPort.js";
 
 const meta: CommandMeta =
@@ -41,8 +40,8 @@ export class CreateGameCommand extends Command
 			kind: "message"
 		};
 		
-		const messagingRequests: AnyMessagingRequest<DataFlow>[] = await lgon.usecases.run("CreateGame", makeLgonId<"user">("user", message.author.id), msgSource, message.author.avatar);
+		const messagingRequests: MessagingRequest<"discord">[] = await lgon.usecases.run("CreateGame", makeLgonId<"user">("user", message.author.id), message.author.username, msgSource, message.author.avatar);
 	
-		
+		lgon.flowRunner.run(messagingRequests);	
 	}
 }
