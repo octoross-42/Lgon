@@ -48,7 +48,7 @@ export const EVENTS_DESCRIPTIONS: Record<EventCode, EventDescription> =
 	IMPOSSIBLE_TARGET: {
 		lvl: "error",
 		audience: "system",
-		log: d => `Could not '${d?.MessagingTargetKind}' with adapter '${d?.adapter}' on resource target id: '${d?.targetId}': missing method '${d?.missingMethod}'`
+		log: d => `Could not '${d?.messagingTargetKind}' with adapter '${d?.adapter}' on resource target id: '${d?.targetId}': missing method '${d?.missingMethod}'`
 	},
 	TARGET_NOT_FOUND: {
 		lvl: "error",
@@ -93,12 +93,12 @@ export const EVENTS_DESCRIPTIONS: Record<EventCode, EventDescription> =
 	SELECT: {
 		lvl: "info",
 		audience: "system",
-		log: d => `${d?.userId} triggered select: '${d?.interactionId}' ('${d?.interactionName}')`
+		log: d => `${d?.userId} triggered select: '${d?.actionName}' ('${d?.localId}')`
 	},
 	BUTTON: {
 		lvl: "info",
 		audience: "system",
-		log: d => `${d?.userId} triggered button: '${d?.interactionId}'`
+		log: d => `${d?.userId} triggered button: '${d?.actionName}'`
 	},
 	JOINED: {
 		lvl: "info",

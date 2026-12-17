@@ -43,6 +43,6 @@ export function getScriptMaker(request: ScriptRequest): () => Script
 		case ("lobby-controls"):
 			return () => LobbyControlsScript(request.data);
 		default:
-			return () => { return { title: "", fields: [] } };
+			return () => { return { title: "Not found", fields: [] } };
 	}
 }

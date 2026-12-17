@@ -19,7 +19,7 @@ export class BasicSelectHandler extends SelectHandler
 		const view: View | undefined = this.viewStore.get(viewId);
 		if ( !view )
 		{
-			this.logger.event( { code: "DESIGN_ERROR", data: { error: `In basic select handler triggered by ${authorId}, view of "${localId}" was not found` } } );
+			this.logger.event( { code: "DESIGN_ERROR", data: { error: `In basic select handler triggered by '${authorId}', view '${viewId}' of "${localId}" was not found` } } );
 			return (INTERACTION_CODES.DISCORD_COMPONENT_DESIGN_ERROR);
 		}
 

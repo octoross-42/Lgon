@@ -41,7 +41,7 @@ export class DiscordMessenger extends MessagingPort
 		let embed: EmbedBuilder = new EmbedBuilder();
 		
 		embed.setColor("#10695b");
-		embed.setTitle(script.title);
+		embed.setTitle(script.title.length > 0 ? script.title : null);
 		if (script.description)
 			embed.setDescription(script.description);
 		// embed.setImage("rsc/werewolf.jpg"); // TODO
@@ -182,30 +182,25 @@ export class DiscordMessenger extends MessagingPort
 			return ;
 		}
 
-		const target: MessagingTarget<"discord"> =
-		{
-			kind: targetKind,
-			adapterId: directive.route.adapterId
-		}
 		let i: number = 0;
 		let msgingOptions: MessagingOptions;
 		let methodString: string | undefined;
 
 		// "reply" | "edit-reply" | "update" | "delete" | "dm" | "follow-up" | "delete-reply"
-		i = (target.kind in ["edit-reply", "update", "delete", "delete-reply"] ? (directive.views.length - 1): 0);
+		i = (targetKind in ["edit-reply", "update", "delete", "delete-reply"] ? (directive.views.length - 1): 0);
 		while (i < directive.views.length)
 		{
-			methodString = RESPONDING_TARGET_METHODS.get(target.kind);
+			methodString = RESPONDING_TARGET_METHODS.get(targetKind);
 			if ( methodString && !(methodString in rsc) )
-			{
-				this.logger.event({ code: "IMPOSSIBLE_TARGET", data: { ...target, missingMethod: "reply" } });
+			{	
+				this.logger.event({ code: "IMPOSSIBLE_TARGET", data: { messagingTargetKind: targetKind, adapter: "discord", targetId: directive.route.adapterId ,missingMethod: "reply" } });
 				i ++;
 				continue ;
 			}
 
 			msgingOptions = this.makeMsgPayload(directive.views[i ++]);
 			
-			switch (target.kind)
+			switch (targetKind)
 			{
 				case ("reply"):
 				{

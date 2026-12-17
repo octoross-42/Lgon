@@ -35,7 +35,8 @@ export type MessagingSource<A extends AdapterKind> =
 {
 	adapterId: LgonId<"adapter">,
 	adapter: A,
-	kind: AdapterSourceKind<A>
+	kind: AdapterSourceKind<A>,
+	rsc: any
 }
 export type AnyMessagingSource = AdapterKind extends infer A ? A extends AdapterKind ? MessagingSource<A>: never : never;
 

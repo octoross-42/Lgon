@@ -43,6 +43,11 @@ export class ComponentMaker
 		
 		
 		const build: SelectBuild = interaction.build();
+
+		if (build.options.length < 1)
+			return (undefined);				// discord accepte pas
+
+
 		const maxValues: number = (build.maxValues >= 0) ? build.maxValues: build.options.length;
 		const minValues: number = Math.max(build.minValues, 0);
 
@@ -123,7 +128,8 @@ export class ComponentMaker
 
 				j ++;
 			}
-			components.push(actionRow);
+			if (nbrSelectByRow + nbrButtonByRow > 0)
+				components.push(actionRow);
 			i ++;
 		}
 		return (components);

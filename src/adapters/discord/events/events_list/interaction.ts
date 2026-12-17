@@ -23,8 +23,8 @@ function parseInteraction(str: string): InteractionArgs
 
 	return ({
 		actionName: splitted[0],
-		viewId: splitted[1] + ":" + splitted[2] as LgonId<"view">,
-		localId: splitted[3],
+		viewId: splitted[1] as LgonId<"view">,
+		localId: splitted[2],
 		keys: splitted[3].split(".")
 	});
 }
@@ -40,12 +40,13 @@ export async function onInteraction(lgon: LgonContext, bot: Client, interaction:
 			return ;
 
 		await interaction.deferReply( { flags: MessageFlags.Ephemeral } );
-		console.log("interaction id : ", interaction.id);
-		lgon.flowRunner.register("discord", discordId, interaction);
+
+		// lgon.flowRunner.register("discord", discordId, interaction);
 		const source: MessagingSource<"discord"> = {
 			adapterId: discordId,
 			adapter: "discord",
-			kind: "interaction"
+			kind: "interaction",
+			rsc: interaction
 		};
 
 

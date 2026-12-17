@@ -34,14 +34,15 @@ export class CreateGameCommand extends Command
 
 	async run(lgon: LgonContext, message: Message, argv: string[]): Promise<void>
 	{
-		const msgSource: MessagingSource<AdapterKind> = {
+		const msgSource: MessagingSource<"discord"> = {
 			adapterId: makeLgonId("adapter", message.id),
 			adapter: "discord",
-			kind: "message"
+			kind: "message",
+			rsc: message
 		};
 		
 		const messagingRequests: MessagingRequest<"discord">[] = await lgon.usecases.run("CreateGame", makeLgonId<"user">("user", message.author.id), message.author.username, msgSource, message.author.avatar);
 	
-		lgon.flowRunner.run(messagingRequests);	
+		lgon.flowRunner.run(messagingRequests);
 	}
 }

@@ -1,12 +1,11 @@
 import { ViewStore } from "./ViewStore.js";
-import type { MessageDirective, MessageDirectiveKind, MessagingRequest, SimpleMessageDirective } from "application/ports/MessagingDirective.js";
+import type { MessageDirective, MessagingRequest } from "application/ports/MessagingDirective.js";
 import type { AdapterKind, AdapterSourceKind, MessagingPort } from "application/ports/MessagingPort.js";
 import type { Logger } from "infra/Logger.js";
 import type { GameStore } from "application/context/modules/GameStore.js";
 import type { UserStore } from "application/context/modules/UserStore.js";
 import type { View } from "./View.js";
 import type { LgonId } from "types/LgonId.js";
-import { GameFlowData, SwitchGameFlowData } from "./FlowInstance.js";
 
 type ViewBinding<A extends AdapterKind> =
 {
@@ -33,6 +32,7 @@ export class FlowRunner
 
 	public	register(kind: AdapterKind, id: LgonId<"adapter">, rsc: any)
 	{
+		// this.logger.event( { code: , data : {} });
 		this.messengers[kind].register(id, rsc);
 	}
 
@@ -98,9 +98,13 @@ export class FlowRunner
 	async run<A extends AdapterKind>(requests: MessagingRequest<A>[]): Promise<void>
 	// TODO : factoriser les requests, faire tourner un bus, faire en sorte qu'une requete n'update pas des messages plusieurs fois, puis filtrer les changements toutes les ... ms
 	{
+
 		let i: number = 0;
 		while (i < requests.length)
+		{
+			this.register(requests[i].source.adapter, requests[i].source.adapterId, requests[i].source.rsc);
 			this.runRequest(requests[i ++]);	
+		}
 		
 	}
 }
